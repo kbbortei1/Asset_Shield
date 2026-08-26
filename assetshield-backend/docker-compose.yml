@@ -12,6 +12,7 @@ services:
   postgres:
     image: postgres:15
     container_name: assetshield-postgres
+    restart: unless-stopped
     # No profile: postgres always starts regardless of --profile selection.
     environment:
       POSTGRES_USER: postgres
@@ -39,6 +40,7 @@ services:
   postgres-backup:
     image: postgres:15
     container_name: assetshield-backup
+    restart: unless-stopped
     # No profile: backups run whenever the database runs. Dumps every
     # BACKUP_INTERVAL_SECONDS (default: daily) to ./backups on the host and
     # keeps the newest BACKUP_KEEP files.
@@ -71,6 +73,7 @@ services:
   gateway:
     build: ./gateway
     container_name: assetshield-gateway
+    restart: unless-stopped
     profiles: ["core"]
     ports:
       - "8080:8080" # the ONLY service published to the host
@@ -112,6 +115,7 @@ services:
   auth-service:
     build: ./auth-service
     container_name: assetshield-auth
+    restart: unless-stopped
     profiles: ["core"]
     # No host port: reachable only via the gateway / internal network.
     environment:
@@ -154,6 +158,7 @@ services:
   damage-service:
     build: ./damage-service
     container_name: assetshield-damage
+    restart: unless-stopped
     profiles: ["core"]
     # No host port: reachable only via the gateway / internal network.
     environment:
@@ -195,6 +200,7 @@ services:
   marketplace-service:
     build: ./marketplace-service
     container_name: assetshield-marketplace
+    restart: unless-stopped
     profiles: ["core"]
     # No host port: reachable only via the gateway / internal network.
     environment:
@@ -226,6 +232,7 @@ services:
   notification-service:
     build: ./notification-service
     container_name: assetshield-notification
+    restart: unless-stopped
     profiles: ["core"]
     # No host port: reachable only via the gateway / internal network.
     environment:
@@ -263,6 +270,7 @@ services:
   payment-service:
     build: ./payment-service
     container_name: assetshield-payment
+    restart: unless-stopped
     profiles: ["core"]
     # No host port: reachable only via the gateway / internal network.
     environment:
@@ -293,6 +301,7 @@ services:
   property-service:
     build: ./property-service
     container_name: assetshield-property
+    restart: unless-stopped
     profiles: ["core"]
     # No host port: reachable only via the gateway / internal network.
     environment:
