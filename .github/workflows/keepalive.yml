@@ -1,0 +1,32 @@
+name: supabase-keepalive
+
+# Pings Supabase every 3 days so the free-tier project does not auto-pause.
+# A paused project made photo uploads fail with a 544 "database timed out".
+# This runs on GitHub's infrastructure, so it keeps the project awake even
+# while the EC2 instance is paused. Uses the low-privilege anon key (RLS-guarded),
+# stored as an encrypted repo secret.
+on:
+  schedule:
+    - cron: '17 6 */3 * *'   # every ~3 days at 06:17 UTC (well under the ~7-day pause threshold)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST to keep the database active
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          code=$(curl -sS -m 30 -o /dev/null -w "%{http_code}" \
+            -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
+            "$URL/rest/v1/")
+          echo "Supabase REST responded: $code"
+          case "$code" in
+            2*|4*) echo "Supabase is awake."; exit 0 ;;
+            *) echo "Unexpected/failed response ($code) - project may be paused"; exit 1 ;;
+          esac
